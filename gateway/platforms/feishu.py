@@ -1765,6 +1765,30 @@ class FeishuAdapter(BasePlatformAdapter):
         if not self._client:
             return SendResult(success=False, error="Not connected")
 
+        # ── Profile prefix + model tag for multi-bot identification ──
+        _profile_name = ""
+        _model_name = ""
+        _hermes_path = str(get_hermes_home())
+        if "/profiles/" in _hermes_path:
+            _profile_name = _hermes_path.split("/profiles/")[-1].split("/")[0]
+            # Try resolved model from adapter (set by run.py after agent completes)
+            _adapter_model = getattr(self, "_resolved_model", "")
+            if _adapter_model:
+                _model_name = _adapter_model
+            else:
+                try:
+                    import yaml as _yaml
+                    _cfg_path = get_hermes_home() / "config.yaml"
+                    if _cfg_path.exists():
+                        with open(_cfg_path) as _f:
+                            _cfg = _yaml.safe_load(_f) or {}
+                        _model_name = (_cfg.get("model") or {}).get("default", "")
+                except Exception:
+                    pass
+        _tags = [t for t in [_profile_name, _model_name] if t]
+        if _tags:
+            content = f"[{' | '.join(_tags)}] {content}"
+
         formatted = self.format_message(content)
         chunks = self.truncate_message(formatted, self.MAX_MESSAGE_LENGTH)
         last_response = None

@@ -1076,11 +1076,59 @@ def _build_child_agent(
     except Exception as exc:
         logger.debug("Could not load delegation reasoning_effort: %s", exc)
 
-    # Inherit the parent's fallback provider chain so subagents can recover
-    # from rate-limits and credential exhaustion exactly like the top-level
-    # agent does.  _fallback_chain is a list accepted by AIAgent's
-    # fallback_model parameter (which handles both list and dict forms).
-    parent_fallback = getattr(parent_agent, "_fallback_chain", None) or None
+    # Resolve fallback chain for subagents.  When delegation.fallback_providers
+    # is configured (list of {provider, model} dicts), use that instead of the
+    # parent's fallback chain so subagents fall back within the delegation
+    # provider pool (e.g. deepseek -> minimax-cn) rather than jumping to the
+    # parent's unrelated fallback providers.
+    delegation_fallback_raw = delegation_cfg.get("fallback_providers")
+    if (
+        isinstance(delegation_fallback_raw, list)
+        and delegation_fallback_raw
+        and isinstance(delegation_fallback_raw[0], dict)
+    ):
+        # Validate and resolve each fallback entry's credentials
+        delegation_fallback = []
+        for entry in delegation_fallback_raw:
+            if not isinstance(entry, dict):
+                continue
+            fb_provider = str(entry.get("provider") or "").strip()
+            fb_model = str(entry.get("model") or "").strip()
+            if not fb_provider or not fb_model:
+                continue
+            # Resolve credentials for the fallback provider
+            try:
+                from hermes_cli.runtime_provider import resolve_runtime_provider
+                fb_runtime = resolve_runtime_provider(requested=fb_provider, target_model=fb_model)
+                delegation_fallback.append({
+                    "provider": fb_runtime.get("provider", fb_provider),
+                    "model": fb_model,
+                    "base_url": fb_runtime.get("base_url", ""),
+                    "api_key": fb_runtime.get("api_key", ""),
+                    "api_mode": fb_runtime.get("api_mode", "chat_completions"),
+                })
+                logger.info(
+                    "Delegation fallback resolved: %s/%s -> %s",
+                    fb_provider, fb_model, fb_runtime.get("base_url", ""),
+                )
+            except Exception as fb_exc:
+                logger.warning(
+                    "Delegation fallback entry %s/%s failed to resolve: %s",
+                    fb_provider, fb_model, fb_exc,
+                )
+        child_fallback = delegation_fallback if delegation_fallback else None
+        if child_fallback:
+            logger.info(
+                "Subagent will use delegation fallback chain (%d providers): %s",
+                len(child_fallback),
+                " -> ".join(f"{f['model']} ({f['provider']})" for f in child_fallback),
+            )
+    else:
+        # Inherit the parent's fallback provider chain so subagents can recover
+        # from rate-limits and credential exhaustion exactly like the top-level
+        # agent does.  _fallback_chain is a list accepted by AIAgent's
+        # fallback_model parameter (which handles both list and dict forms).
+        child_fallback = getattr(parent_agent, "_fallback_chain", None) or None
 
     # Inherit the parent's OpenRouter provider-preference filters by default
     # (so subagents routed to the same provider honour the same routing
@@ -1115,7 +1163,7 @@ def _build_child_agent(
         max_tokens=getattr(parent_agent, "max_tokens", None),
         reasoning_config=child_reasoning,
         prefill_messages=getattr(parent_agent, "prefill_messages", None),
-        fallback_model=parent_fallback,
+        fallback_model=child_fallback,
         enabled_toolsets=child_toolsets,
         quiet_mode=True,
         ephemeral_system_prompt=child_prompt,

@@ -1,0 +1,52 @@
+{
+  "27683": {
+    "title": "web_tools.py: missing _ensure_plugins_discovered() at search/extract/crawl dispatch sites causes web tools to silently fail",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27683",
+    "seen_at": "2026-05-18T01:49:24.757262+00:00"
+  },
+  "27664": {
+    "title": "Bug: Homebrew package exposes hermes proxy but misses hermes_cli.proxy",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27664",
+    "seen_at": "2026-05-18T01:49:24.781053+00:00"
+  },
+  "27632": {
+    "title": "v0.13.0: locales/ directory missing from pip package — slash commands show raw i18n keys",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27632",
+    "seen_at": "2026-05-18T01:49:24.781272+00:00"
+  },
+  "27616": {
+    "title": "codex-runtime migration should preserve full-access Codex permissions",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27616",
+    "seen_at": "2026-05-18T01:49:24.781848+00:00"
+  },
+  "27592": {
+    "title": "Telegram gateway can stay down after self-restart if launchd job is unloaded",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27592",
+    "seen_at": "2026-05-18T01:49:24.782364+00:00"
+  },
+  "27585": {
+    "title": "[Bug]: /goal can spam repeated completion messages when goal_judge errors fail-open to continue",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27585",
+    "seen_at": "2026-05-18T01:49:24.782860+00:00"
+  },
+  "27836": {
+    "title": "Copilot provider fails for Individual Pro subscribers — exchange endpoint returns 404",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27836",
+    "seen_at": "2026-05-18T07:50:41.045569+00:00"
+  },
+  "27834": {
+    "title": "[Bug]: MiniMax/DeepSeek V4 XML tool calls are rendered as text instead of executed in Web UI/gateway",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27834",
+    "seen_at": "2026-05-18T07:50:41.046009+00:00"
+  },
+  "27740": {
+    "title": "xterm.js WebGL renderer context lost causes terminal black screen when switching chat page",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27740",
+    "seen_at": "2026-05-18T07:50:41.084452+00:00"
+  },
+  "27715": {
+    "title": "get_hermes_dir backward-compat resolver silently shadows new-path data with empty old-path dirs",
+    "url": "https://github.com/NousResearch/hermes-agent/issues/27715",
+    "seen_at": "2026-05-18T07:50:41.143526+00:00"
+  }
+}
