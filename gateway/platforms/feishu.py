@@ -1780,7 +1780,7 @@ class FeishuAdapter(BasePlatformAdapter):
                     import yaml as _yaml
                     _cfg_path = get_hermes_home() / "config.yaml"
                     if _cfg_path.exists():
-                        with open(_cfg_path) as _f:
+                        with open(_cfg_path, encoding="utf-8") as _f:
                             _cfg = _yaml.safe_load(_f) or {}
                         _model_name = (_cfg.get("model") or {}).get("default", "")
                 except Exception:
